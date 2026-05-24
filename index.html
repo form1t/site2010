@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Studio — Creative Agency</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #0a0a08;
+      --cream: #f0ebe0;
+      --gold: #c9a84c;
+      --muted: #6b6b5e;
+      --white: #fafaf7;
+    }
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--cream);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* Custom cursor */
+    .cursor {
+      position: fixed;
+      width: 10px; height: 10px;
+      background: var(--gold);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: transform 0.1s, width 0.3s, height 0.3s, background 0.3s;
+    }
+    .cursor-ring {
+      position: fixed;
+      width: 36px; height: 36px;
+      border: 1px solid rgba(201,168,76,0.5);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: transform 0.12s ease-out, width 0.3s, height 0.3s;
+    }
+    body:hover .cursor { opacity: 1; }
+
+    /* NAV */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 2rem 4rem;
+      mix-blend-mode: normal;
+    }
+    .nav-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.3rem;
+      letter-spacing: 0.05em;
+      color: var(--cream);
+      text-decoration: none;
+    }
+    .nav-links {
+      display: flex; gap: 2.5rem; list-style: none;
+    }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.85rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      transition: color 0.3s;
+    }
+    .nav-links a:hover { color: var(--cream); }
+
+    /* HERO */
+    .hero {
+      min-height: 100vh;
+      display: flex; align-items: flex-end;
+      padding: 0 4rem 6rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 60% 50% at 70% 40%, rgba(201,168,76,0.08) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 60% at 20% 80%, rgba(201,168,76,0.04) 0%, transparent 60%);
+    }
+    .hero-line {
+      position: absolute;
+      top: 0; bottom: 0;
+      left: 52%;
+      width: 1px;
+      background: linear-gradient(to bottom, transparent, rgba(201,168,76,0.2) 30%, rgba(201,168,76,0.2) 70%, transparent);
+    }
+    .hero-number {
+      position: absolute;
+      top: 35%;
+      right: 4rem;
+      font-family: 'Playfair Display', serif;
+      font-size: 18vw;
+      color: rgba(201,168,76,0.04);
+      line-height: 1;
+      user-select: none;
+      pointer-events: none;
+    }
+    .hero-content { position: relative; z-index: 2; max-width: 900px; }
+    .hero-tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 2rem;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.3s forwards;
+    }
+    .hero-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(3.5rem, 8vw, 8rem);
+      line-height: 1.0;
+      letter-spacing: -0.02em;
+      margin-bottom: 2rem;
+      opacity: 0;
+      animation: fadeUp 0.9s 0.5s forwards;
+    }
+    .hero-title em {
+      font-style: italic;
+      color: var(--gold);
+    }
+    .hero-sub {
+      max-width: 420px;
+      font-size: 1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      margin-bottom: 3rem;
+      opacity: 0;
+      animation: fadeUp 0.9s 0.7s forwards;
+    }
+    .hero-cta {
+      display: inline-flex; align-items: center; gap: 1rem;
+      text-decoration: none;
+      color: var(--cream);
+      font-size: 0.85rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--gold);
+      padding-bottom: 0.3rem;
+      transition: gap 0.3s, color 0.3s;
+      opacity: 0;
+      animation: fadeUp 0.9s 0.9s forwards;
+    }
+    .hero-cta:hover { gap: 1.8rem; color: var(--gold); }
+    .hero-cta::after { content: '→'; }
+
+    /* MARQUEE */
+    .marquee-wrap {
+      overflow: hidden;
+      border-top: 1px solid rgba(201,168,76,0.15);
+      border-bottom: 1px solid rgba(201,168,76,0.15);
+      padding: 1.2rem 0;
+      background: rgba(201,168,76,0.02);
+    }
+    .marquee-track {
+      display: flex; gap: 4rem;
+      width: max-content;
+      animation: marquee 20s linear infinite;
+    }
+    .marquee-item {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem;
+      color: var(--muted);
+      white-space: nowrap;
+      display: flex; align-items: center; gap: 4rem;
+    }
+    .marquee-item span {
+      color: var(--gold);
+      font-size: 0.6rem;
+    }
+
+    /* WORKS */
+    .works {
+      padding: 8rem 4rem;
+    }
+    .section-header {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      margin-bottom: 4rem;
+    }
+    .section-label {
+      font-size: 0.75rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold);
+      display: flex; align-items: center; gap: 1rem;
+    }
+    .section-label::before {
+      content: '';
+      width: 2rem; height: 1px;
+      background: var(--gold);
+    }
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 4vw, 3.5rem);
+      line-height: 1.1;
+    }
+    .works-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+    .work-card {
+      position: relative;
+      overflow: hidden;
+      background: #111108;
+      aspect-ratio: 4/3;
+      cursor: none;
+    }
+    .work-card:first-child {
+      grid-row: span 2;
+      aspect-ratio: auto;
+    }
+    .work-card-inner {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column;
+      justify-content: flex-end;
+      padding: 2rem;
+      background: linear-gradient(to top, rgba(0,0,0,0.7) 0%, transparent 60%);
+      transform: translateY(4px);
+      transition: transform 0.5s cubic-bezier(0.25,0.46,0.45,0.94);
+    }
+    .work-card:hover .work-card-inner { transform: translateY(0); }
+    .work-bg {
+      position: absolute; inset: 0;
+      transition: transform 0.6s cubic-bezier(0.25,0.46,0.45,0.94);
+    }
+    .work-card:hover .work-bg { transform: scale(1.04); }
+    .work-bg-1 { background: linear-gradient(135deg, #1a1a10 0%, #2d2d1a 50%, #1a1408 100%); }
+    .work-bg-2 { background: linear-gradient(135deg, #0f1520 0%, #1a2535 50%, #0a0f18 100%); }
+    .work-bg-3 { background: linear-gradient(135deg, #1a0f0f 0%, #2d1a1a 50%, #180a0a 100%); }
+    .work-bg-4 { background: linear-gradient(135deg, #0f1a12 0%, #1a2d1e 50%, #0a180c 100%); }
+
+    /* Geometric decoration inside cards */
+    .work-deco {
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      opacity: 0.12;
+    }
+    .work-deco svg { width: 140px; height: 140px; }
+    .work-card:first-child .work-deco svg { width: 220px; height: 220px; }
+
+    .work-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 0.75rem;
+      color: var(--gold);
+      letter-spacing: 0.2em;
+      margin-bottom: 0.5rem;
+    }
+    .work-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem;
+      color: var(--white);
+      margin-bottom: 0.3rem;
+    }
+    .work-card:first-child .work-title { font-size: 2rem; }
+    .work-cat {
+      font-size: 0.75rem;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    /* ABOUT */
+    .about {
+      padding: 8rem 4rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6rem;
+      align-items: center;
+      border-top: 1px solid rgba(201,168,76,0.1);
+    }
+    .about-visual {
+      position: relative;
+      height: 500px;
+    }
+    .about-box {
+      position: absolute;
+      border: 1px solid rgba(201,168,76,0.2);
+    }
+    .about-box-1 { inset: 0; }
+    .about-box-2 {
+      top: 2rem; left: 2rem; right: -2rem; bottom: -2rem;
+      border-color: rgba(201,168,76,0.08);
+    }
+    .about-inner {
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(135deg, #111108, #0a0a06);
+    }
+    .about-stat-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 2rem; padding: 3rem;
+      width: 100%;
+    }
+    .about-stat { }
+    .about-stat-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 3rem;
+      color: var(--gold);
+      line-height: 1;
+    }
+    .about-stat-label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-top: 0.5rem;
+    }
+    .about-text p {
+      font-size: 1rem;
+      line-height: 1.9;
+      color: var(--muted);
+      margin-bottom: 1.5rem;
+    }
+    .about-text p strong {
+      color: var(--cream);
+      font-weight: 400;
+    }
+
+    /* SERVICES */
+    .services {
+      padding: 8rem 4rem;
+      border-top: 1px solid rgba(201,168,76,0.1);
+    }
+    .services-list {
+      margin-top: 4rem;
+    }
+    .service-item {
+      display: flex; align-items: baseline;
+      gap: 3rem;
+      padding: 2rem 0;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      transition: padding-left 0.4s;
+      cursor: none;
+    }
+    .service-item:hover {
+      padding-left: 1rem;
+      border-bottom-color: rgba(201,168,76,0.3);
+    }
+    .service-item:hover .service-name { color: var(--gold); }
+    .service-num {
+      font-size: 0.7rem;
+      color: var(--muted);
+      letter-spacing: 0.2em;
+      min-width: 3rem;
+    }
+    .service-name {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.4rem, 2.5vw, 2rem);
+      flex: 1;
+      transition: color 0.3s;
+    }
+    .service-desc {
+      font-size: 0.85rem;
+      color: var(--muted);
+      max-width: 280px;
+      line-height: 1.7;
+    }
+
+    /* CTA SECTION */
+    .cta-section {
+      padding: 10rem 4rem;
+      text-align: center;
+      border-top: 1px solid rgba(201,168,76,0.1);
+      position: relative;
+      overflow: hidden;
+    }
+    .cta-bg {
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 60% 60% at 50% 50%, rgba(201,168,76,0.06) 0%, transparent 70%);
+    }
+    .cta-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(3rem, 6vw, 6rem);
+      line-height: 1.1;
+      margin-bottom: 2rem;
+      position: relative;
+    }
+    .cta-title em { font-style: italic; color: var(--gold); }
+    .cta-sub {
+      color: var(--muted);
+      font-size: 1rem;
+      margin-bottom: 3rem;
+      position: relative;
+    }
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 0.8rem;
+      padding: 1rem 2.5rem;
+      background: var(--gold);
+      color: var(--bg);
+      text-decoration: none;
+      font-size: 0.85rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      font-weight: 500;
+      transition: background 0.3s, gap 0.3s;
+      position: relative;
+    }
+    .btn-primary:hover { background: var(--cream); gap: 1.3rem; }
+    .btn-primary::after { content: '→'; }
+
+    /* FOOTER */
+    footer {
+      padding: 3rem 4rem;
+      border-top: 1px solid rgba(201,168,76,0.1);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .footer-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem;
+      color: var(--cream);
+    }
+    .footer-copy {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    .footer-links { display: flex; gap: 2rem; }
+    .footer-links a {
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.3s;
+    }
+    .footer-links a:hover { color: var(--gold); }
+
+    /* ANIMATIONS */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+
+    /* Scroll reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.8s cubic-bezier(0.25,0.46,0.45,0.94), transform 0.8s cubic-bezier(0.25,0.46,0.45,0.94);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <!-- NAV -->
+  <nav>
+    <a href="#" class="nav-logo">Studio</a>
+    <ul class="nav-links">
+      <li><a href="#works">Работы</a></li>
+      <li><a href="#about">О нас</a></li>
+      <li><a href="#services">Услуги</a></li>
+      <li><a href="#contact">Контакт</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-line"></div>
+    <div class="hero-number">S</div>
+    <div class="hero-content">
+      <span class="hero-tag">Творческое агентство</span>
+      <h1 class="hero-title">
+        Мы создаём<br/><em>идеи,</em><br/>которые живут.
+      </h1>
+      <p class="hero-sub">
+        Дизайн, стратегия и цифровые продукты для брендов,
+        стремящихся к большему.
+      </p>
+      <a href="#works" class="hero-cta">Смотреть работы</a>
+    </div>
+  </section>
+
+  <!-- MARQUEE -->
+  <div class="marquee-wrap">
+    <div class="marquee-track">
+      <div class="marquee-item">Брендинг <span>✦</span> UI/UX Дизайн <span>✦</span> Веб-разработка <span>✦</span> Стратегия <span>✦</span> Motion Design <span>✦</span> Фотография <span>✦</span></div>
+      <div class="marquee-item">Брендинг <span>✦</span> UI/UX Дизайн <span>✦</span> Веб-разработка <span>✦</span> Стратегия <span>✦</span> Motion Design <span>✦</span> Фотография <span>✦</span></div>
+    </div>
+  </div>
+
+  <!-- WORKS -->
+  <section class="works" id="works">
+    <div class="section-header reveal">
+      <span class="section-label">Портфолио</span>
+      <h2 class="section-title">Избранные<br/>проекты</h2>
+    </div>
+    <div class="works-grid reveal">
+      <div class="work-card">
+        <div class="work-bg work-bg-1"></div>
+        <div class="work-deco">
+          <svg viewBox="0 0 220 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="110" cy="110" r="80" stroke="#c9a84c" stroke-width="0.5"/>
+            <circle cx="110" cy="110" r="55" stroke="#c9a84c" stroke-width="0.5"/>
+            <circle cx="110" cy="110" r="30" stroke="#c9a84c" stroke-width="0.5"/>
+            <line x1="30" y1="110" x2="190" y2="110" stroke="#c9a84c" stroke-width="0.5"/>
+            <line x1="110" y1="30" x2="110" y2="190" stroke="#c9a84c" stroke-width="0.5"/>
+          </svg>
+        </div>
+        <div class="work-card-inner">
+          <div class="work-num">01</div>
+          <div class="work-title">Meridian Brand System</div>
+          <div class="work-cat">Брендинг · Стратегия</div>
+        </div>
+      </div>
+      <div class="work-card">
+        <div class="work-bg work-bg-2"></div>
+        <div class="work-deco">
+          <svg viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="20" y="20" width="100" height="100" stroke="#c9a84c" stroke-width="0.5"/>
+            <rect x="40" y="40" width="60" height="60" stroke="#c9a84c" stroke-width="0.5" transform="rotate(45 70 70)"/>
+          </svg>
+        </div>
+        <div class="work-card-inner">
+          <div class="work-num">02</div>
+          <div class="work-title">Aurelia Platform</div>
+          <div class="work-cat">UI/UX · Веб</div>
+        </div>
+      </div>
+      <div class="work-card">
+        <div class="work-bg work-bg-3"></div>
+        <div class="work-deco">
+          <svg viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="70,10 130,130 10,130" stroke="#c9a84c" stroke-width="0.5"/>
+            <polygon points="70,35 110,115 30,115" stroke="#c9a84c" stroke-width="0.5"/>
+          </svg>
+        </div>
+        <div class="work-card-inner">
+          <div class="work-num">03</div>
+          <div class="work-title">Nova Editorial</div>
+          <div class="work-cat">Фотография · Print</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="about" id="about">
+    <div class="about-visual reveal">
+      <div class="about-box about-box-2"></div>
+      <div class="about-box about-box-1">
+        <div class="about-inner">
+          <div class="about-stat-grid">
+            <div class="about-stat">
+              <div class="about-stat-num">08</div>
+              <div class="about-stat-label">Лет опыта</div>
+            </div>
+            <div class="about-stat">
+              <div class="about-stat-num">120+</div>
+              <div class="about-stat-label">Проектов</div>
+            </div>
+            <div class="about-stat">
+              <div class="about-stat-num">40+</div>
+              <div class="about-stat-label">Клиентов</div>
+            </div>
+            <div class="about-stat">
+              <div class="about-stat-num">12</div>
+              <div class="about-stat-label">Наград</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="about-text reveal">
+      <span class="section-label" style="margin-bottom:2rem;display:flex">О студии</span>
+      <h2 class="section-title" style="margin-bottom:2rem">Мы верим в силу<br/>хорошего дизайна</h2>
+      <p>
+        <strong>Studio</strong> — это команда дизайнеров, стратегов и разработчиков,
+        объединённых одной целью: создавать визуальные решения, которые работают.
+      </p>
+      <p>
+        Мы не гонимся за трендами. Мы строим системы, которые остаются актуальными
+        через годы — потому что в основе каждого нашего проекта лежит
+        <strong>глубокое понимание аудитории</strong>.
+      </p>
+      <a href="#contact" class="hero-cta" style="margin-top:1rem">Познакомиться</a>
+    </div>
+  </section>
+
+  <!-- SERVICES -->
+  <section class="services" id="services">
+    <div class="section-header reveal">
+      <span class="section-label">Что мы делаем</span>
+      <h2 class="section-title">Услуги</h2>
+    </div>
+    <div class="services-list">
+      <div class="service-item reveal">
+        <span class="service-num">01</span>
+        <span class="service-name">Брендинг & Айдентика</span>
+        <span class="service-desc">Логотипы, визуальные системы, руководства по стилю и всё, что делает бренд узнаваемым.</span>
+      </div>
+      <div class="service-item reveal">
+        <span class="service-num">02</span>
+        <span class="service-name">UI/UX Дизайн</span>
+        <span class="service-desc">Интерфейсы, которые хочется использовать. Исследования, прототипы, готовые к разработке макеты.</span>
+      </div>
+      <div class="service-item reveal">
+        <span class="service-num">03</span>
+        <span class="service-name">Веб-разработка</span>
+        <span class="service-desc">Быстрые, доступные и красивые сайты. От лендингов до сложных веб-приложений.</span>
+      </div>
+      <div class="service-item reveal">
+        <span class="service-num">04</span>
+        <span class="service-name">Стратегия & Консалтинг</span>
+        <span class="service-desc">Помогаем понять, куда двигаться дальше — и как выглядеть убедительно на этом пути.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-section" id="contact">
+    <div class="cta-bg"></div>
+    <h2 class="cta-title reveal">Начнём<br/><em>вместе?</em></h2>
+    <p class="cta-sub reveal">Расскажите нам о своём проекте</p>
+    <a href="mailto:hello@studio.com" class="btn-primary reveal">Написать нам</a>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <span class="footer-logo">Studio</span>
+    <div class="footer-links">
+      <a href="#">Instagram</a>
+      <a href="#">Behance</a>
+      <a href="#">Telegram</a>
+    </div>
+    <span class="footer-copy">© 2026 Studio. Все права защищены.</span>
+  </footer>
+
+  <script>
+    // Custom cursor
+    const cursor = document.getElementById('cursor');
+    const ring = document.getElementById('cursorRing');
+    let mx = 0, my = 0, rx = 0, ry = 0;
+
+    document.addEventListener('mousemove', e => {
+      mx = e.clientX; my = e.clientY;
+      cursor.style.left = mx + 'px';
+      cursor.style.top = my + 'px';
+    });
+
+    function animRing() {
+      rx += (mx - rx) * 0.12;
+      ry += (my - ry) * 0.12;
+      ring.style.left = rx + 'px';
+      ring.style.top = ry + 'px';
+      requestAnimationFrame(animRing);
+    }
+    animRing();
+
+    document.querySelectorAll('a, button, .work-card, .service-item').forEach(el => {
+      el.addEventListener('mouseenter', () => {
+        cursor.style.width = '6px';
+        cursor.style.height = '6px';
+        ring.style.width = '56px';
+        ring.style.height = '56px';
+      });
+      el.addEventListener('mouseleave', () => {
+        cursor.style.width = '10px';
+        cursor.style.height = '10px';
+        ring.style.width = '36px';
+        ring.style.height = '36px';
+      });
+    });
+
+    // Scroll reveal
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach((e, i) => {
+        if (e.isIntersecting) {
+          setTimeout(() => e.target.classList.add('visible'), i * 80);
+          observer.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>
